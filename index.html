@@ -150,6 +150,7 @@ nav a:hover::after, nav a.active::after { width: 100%; }
   transform: translateY(-3px);
   box-shadow: 0 12px 32px rgba(251, 191, 36, 0.5);
 }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 .btn.glass-btn {
   background: rgba(56, 189, 248, 0.14);
   color: #fff;
@@ -509,12 +510,62 @@ input, select, textarea {
   color: #fff;
   transition: border-color 0.25s, box-shadow 0.25s;
 }
+input[type="file"] {
+  padding: 10px 14px;
+  cursor: pointer;
+}
 input::placeholder, textarea::placeholder { color: #6488a6; }
 select option { background: #061c33; color: #fff; }
 input:focus, select:focus, textarea:focus {
   border-color: var(--cyan-bright);
   box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18);
 }
+
+/* Payment Info Box */
+.payment-box {
+  background: rgba(2, 132, 199, 0.14);
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin-top: 6px;
+}
+.payment-box h4 {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.payment-box p {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  color: #e0f2fe;
+}
+.rek-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(3, 17, 32, 0.75);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+}
+.copy-rek {
+  background: rgba(251, 191, 36, 0.2);
+  color: var(--gold);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.copy-rek:hover { background: rgba(251, 191, 36, 0.32); }
+
 .form-foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px; }
 .form-foot small { color: var(--text-muted); }
 #formMessage {
@@ -640,7 +691,6 @@ footer {
 <header>
   <div class="container nav" id="nav">
     <a href="#home" class="brand">
-      <!-- Ganti div .brand-logo di bawah ini dengan <img src="BASE64_ATAU_URL_LOGO" alt="3SWIM"> jika ingin pakai gambar -->
       <div class="brand-logo">3S</div>
       <div>
         <span>3SWIM</span>
@@ -788,7 +838,7 @@ footer {
       <div class="section-head reveal">
         <span class="kicker">Cara bergabung</span>
         <h2>Pendaftaran mudah dalam 3 langkah</h2>
-        <p>Isi formulir minat pendaftaran di bawah ini. Admin 3SWIM akan menghubungi calon peserta untuk konfirmasi.</p>
+        <p>Isi formulir pendaftaran dan unggah bukti transfer agar admin segera menjadwalkan sesi latihanmu.</p>
       </div>
       <div class="steps">
         <div class="step glass reveal">
@@ -796,12 +846,12 @@ footer {
           <p>Tentukan program Kids Swimming atau Senior Swimming sesuai usia peserta.</p>
         </div>
         <div class="step glass reveal">
-          <h3>Pilih paket</h3>
-          <p>Pilih kelas Private atau Semi-Private sesuai kebutuhan belajar.</p>
+          <h3>Pilih paket & bayar</h3>
+          <p>Pilih kelas Private atau Semi-Private dan lakukan transfer sesuai nominal paket.</p>
         </div>
         <div class="step glass reveal">
           <h3>Konfirmasi admin</h3>
-          <p>Lengkapi data dan tunggu konfirmasi jadwal serta informasi lokasi latihan.</p>
+          <p>Unggah bukti transfer pada form; admin akan verifikasi dan mengirim jadwal latihan.</p>
         </div>
       </div>
     </div>
@@ -812,7 +862,7 @@ footer {
       <div class="section-head reveal">
         <span class="kicker">Join 3SWIM</span>
         <h2>Mulai perjalanan berenangmu.</h2>
-        <p>Isi data berikut sebagai formulir minat pendaftaran.</p>
+        <p>Lengkapi formulir pendaftaran berikut beserta bukti pembayaran (opsional jika ingin bayar setelah konfirmasi jadwal).</p>
       </div>
       <form class="form-wrap glass reveal" id="registrationForm" novalidate>
         <div class="form-grid">
@@ -855,12 +905,29 @@ footer {
           </div>
           <div class="field full">
             <label for="catatan">Catatan tambahan (opsional)</label>
-            <textarea id="catatan" name="catatan" rows="3" placeholder="Contoh: preferensi hari/jam latihan atau kebutuhan khusus"></textarea>
+            <textarea id="catatan" name="catatan" rows="2" placeholder="Contoh: preferensi hari/jam latihan atau kebutuhan khusus"></textarea>
+          </div>
+
+          <!-- Bagian Informasi Pembayaran & Upload Bukti -->
+          <div class="field full">
+            <div class="payment-box">
+              <h4>💳 Informasi Pembayaran Transfer</h4>
+              <p>Silakan transfer sesuai nominal paket pilihan (<strong>Rp600.000</strong> Private / <strong>Rp400.000</strong> Semi-Private) ke rekening resmi berikut:</p>
+              <div class="rek-pill">
+                <span id="rekText">BCA 1234567890 a.n. 3SWIM Swimming Club</span>
+                <button type="button" class="copy-rek" id="copyRekBtn">Salin No. Rek</button>
+              </div>
+              <div class="field" style="margin-top: 14px;">
+                <label for="buktiBayar">Upload Bukti Transfer (Foto/Screenshot, maks. 5MB — opsional)</label>
+                <input id="buktiBayar" name="buktiBayar" type="file" accept="image/*">
+              </div>
+            </div>
           </div>
         </div>
+
         <div class="form-foot">
-          <button class="btn" type="submit">Kirim Minat Pendaftaran</button>
-          <small>Formulir demo ini memvalidasi data secara lokal sebelum terhubung ke admin.</small>
+          <button class="btn" type="submit">Kirim Pendaftaran</button>
+          <small>Data pendaftaran & bukti transfer langsung tersimpan aman untuk verifikasi admin.</small>
         </div>
         <div id="formMessage" role="status"></div>
       </form>
@@ -884,7 +951,7 @@ footer {
         </details>
         <details class="glass reveal">
           <summary>Bagaimana mengetahui jadwal dan lokasi latihan?</summary>
-          <p>Jadwal dan lokasi dapat dikonfirmasi langsung kepada admin 3SWIM sebelum pendaftaran diselesaikan.</p>
+          <p>Jadwal dan lokasi dapat dikonfirmasi langsung kepada admin 3SWIM sebelum atau sesudah pembayaran dilakukan.</p>
         </details>
         <details class="glass reveal">
           <summary>Apakah program lansia bisa disesuaikan?</summary>
