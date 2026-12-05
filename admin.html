@@ -1,206 +1,335 @@
-// 1. Konfigurasi Supabase
-const supabaseUrl = 'https://ilsnpvifozwlgcsfnfuw.supabase.co';
-const supabaseKey = 'sb_publishable_Lc5OrckyF2jC_o78v_WzFQ_VVHUuy5E';
-const db = supabase.createClient(supabaseUrl, supabaseKey);
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Dashboard | 3SWIM Swimming Club</title>
+<script src="https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #031120;
+  --glass-bg: rgba(12, 39, 68, 0.52);
+  --glass-border: rgba(125, 211, 252, 0.2);
+  --cyan: #38bdf8;
+  --cyan-bright: #00e5ff;
+  --gold: #fbbf24;
+  --green: #10b981;
+  --red: #f43f5e;
+  --text-main: #f0f9ff;
+  --text-muted: #94b8d3;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(0, 229, 255, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 80%, rgba(251, 191, 36, 0.08) 0%, transparent 45%);
+  background-attachment: fixed;
+  color: var(--text-main);
+  min-height: 100vh;
+}
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 50px rgba(0, 8, 20, 0.5);
+}
+.hidden { display: none !important; }
 
-const $ = id => document.getElementById(id);
-let allData = [];
+/* Login Screen */
+.login-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.login-card {
+  width: min(420px, 100%);
+  padding: 36px;
+  border-radius: 26px;
+}
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  color: var(--cyan-bright);
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+.login-card h1 { margin: 0 0 8px; font-size: 1.75rem; }
+.login-card p { margin: 0 0 24px; color: var(--text-muted); font-size: 0.92rem; }
+.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+label { font-size: 0.84rem; font-weight: 700; color: #bae6fd; }
+input, select {
+  font: inherit;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  background: rgba(3, 17, 32, 0.75);
+  color: #fff;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--cyan-bright); }
+select option { background: #061c33; }
 
-// 2. Cek Sesi Login Otomatis saat halaman dibuka
-async function checkSession() {
-  const { data: { session } } = await db.auth.getSession();
-  if (session) {
-    showDashboard(session.user);
-  }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: linear-gradient(135deg, #fcd34d, #f59e0b);
+  color: #07192c;
+  transition: transform 0.2s, opacity 0.2s;
+  text-decoration: none;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn.secondary {
+  background: rgba(56, 189, 248, 0.14);
+  color: #fff;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.btn.danger {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+}
+.btn-wa {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+.btn-proof {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn-lunas {
+  background: rgba(251, 191, 36, 0.2);
+  color: var(--gold);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.btn-del {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.error-msg {
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fecdd3;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  margin-bottom: 14px;
+  display: none;
 }
 
-// 3. Proses Login Owner
-$('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const errBox = $('loginError');
-  const btn = $('loginBtn');
-  errBox.style.display = 'none';
-  btn.textContent = 'Memeriksa akun...';
-  btn.disabled = true;
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: $('email').value.trim(),
-    password: $('password').value
-  });
-
-  btn.textContent = 'Masuk Dashboard';
-  btn.disabled = false;
-
-  if (error) {
-    errBox.textContent = '⚠️ Login gagal: Email atau password salah.';
-    errBox.style.display = 'block';
-    return;
-  }
-
-  showDashboard(data.user);
-});
-
-// 4. Logout
-$('logoutBtn').addEventListener('click', async () => {
-  await db.auth.signOut();
-  location.reload();
-});
-
-function showDashboard(user) {
-  $('loginPanel').classList.add('hidden');
-  $('dashboard').classList.remove('hidden');
-  if (user && user.email) {
-    $('adminEmailLabel').textContent = `Login sebagai: ${user.email} • Sinkronisasi Supabase Aktif`;
-  }
-  loadRegistrations();
+/* Dashboard Layout */
+.dash-wrap { width: min(1240px, 94%); margin: 0 auto; padding: 32px 0 60px; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
 }
+.topbar h1 { margin: 0; font-size: 1.65rem; }
+.topbar small { color: var(--text-muted); display: block; margin-top: 2px; }
+.top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-// 5. Ambil Data dari Tabel 'Pendaftaran'
-async function loadRegistrations() {
-  $('tableArea').innerHTML = '<div class="empty">Mengambil data terbaru dari Supabase...</div>';
-
-  const { data, error } = await db
-    .from('Pendaftaran')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    $('tableArea').innerHTML = `<div class="empty" style="color:#fda4af;">❌ Gagal memuat data: ${esc(error.message)}<br><small>Pastikan RLS Policy SELECT untuk role authenticated sudah aktif.</small></div>`;
-    return;
-  }
-
-  allData = data || [];
-  updateStats();
-  renderTable();
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
 }
-
-function updateStats() {
-  $('totalCount').textContent = allData.length;
-  $('kidsCount').textContent = allData.filter(x => x.kategori === 'Kids Swimming').length;
-  $('seniorCount').textContent = allData.filter(x => x.kategori === 'Senior Swimming').length;
+.stat-card {
+  padding: 22px 24px;
+  border-radius: 20px;
 }
-
-// 6. Render Tabel + Pencarian & Filter
-function esc(v) {
-  return String(v ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+.stat-card span { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+.stat-card strong {
+  display: block;
+  font-size: 2.1rem;
+  margin-top: 6px;
+  color: var(--cyan-bright);
 }
+.stat-card.gold strong { color: var(--gold); }
+.stat-card.green strong { color: #34d399; }
 
-function formatDate(isoStr) {
-  if (!isoStr) return '-';
-  const d = new Date(isoStr);
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) +
-         '<br><small class="muted">' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '</small>';
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  border-radius: 20px;
+  margin-bottom: 18px;
 }
+.filters { display: flex; gap: 12px; flex-wrap: wrap; flex: 1; }
+.filters input { min-width: 220px; flex: 1; max-width: 320px; }
 
-function formatWaLink(rawPhone, nama, kategori, paket) {
-  let clean = String(rawPhone || '').replace(/[^0-9]/g, '');
-  if (clean.startsWith('0')) clean = '62' + clean.slice(1);
-  const text = encodeURIComponent(`Halo Kak ${nama}, terima kasih telah mendaftar program ${kategori} (${paket}) di 3SWIM Swimming Club. Berikut informasi jadwal dan lokasi latihan kami:`);
-  return `https://wa.me/${clean}?text=${text}`;
+.table-card { border-radius: 22px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  padding: 15px 18px;
+  text-align: left;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+  vertical-align: top;
 }
-
-function renderTable() {
-  const q = $('searchInput').value.toLowerCase().trim();
-  const cat = $('filterKategori').value;
-
-  const filtered = allData.filter(item => {
-    const matchCat = cat === 'ALL' || item.kategori === cat;
-    const matchQuery = !q ||
-      (item.nama || '').toLowerCase().includes(q) ||
-      (item.kontak || '').toLowerCase().includes(q) ||
-      (item.paket || '').toLowerCase().includes(q);
-    return matchCat && matchQuery;
-  });
-
-  $('showingCount').textContent = `Menampilkan ${filtered.length} dari ${allData.length} pendaftar`;
-
-  if (!filtered.length) {
-    $('tableArea').innerHTML = '<div class="empty">Tidak ada data pendaftar yang cocok.</div>';
-    return;
-  }
-
-  let html = `
-    <table>
-      <thead>
-        <tr>
-          <th>Waktu Daftar</th>
-          <th>Peserta</th>
-          <th>Kategori</th>
-          <th>Paket Pilihan</th>
-          <th>Pengalaman & Catatan</th>
-          <th>Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-  `;
-
-  filtered.forEach(x => {
-    const isKids = x.kategori === 'Kids Swimming';
-    const pillClass = isKids ? 'kids' : 'senior';
-    const waUrl = formatWaLink(x.kontak, x.nama, x.kategori, x.paket);
-
-    html += `
-      <tr>
-        <td>${formatDate(x.created_at)}</td>
-        <td>
-          <strong style="color:#fff; font-size:0.95rem;">${esc(x.nama)}</strong><br>
-          <span class="muted">Usia: ${esc(x.usia)} thn • ${esc(x.kontak)}</span>
-        </td>
-        <td><span class="pill ${pillClass}">${esc(x.kategori)}</span></td>
-        <td>${esc(x.paket)}</td>
-        <td>
-          <span style="color:#e0f2fe;">${esc(x.pengalaman || '-')}</span>
-          ${x.catatan ? `<br><small class="muted">Catatan: ${esc(x.catatan)}</small>` : ''}
-        </td>
-        <td>
-          <div class="actions">
-            <a class="btn btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 Chat WA</a>
-            <button class="btn-del" onclick="deleteRow(${x.id}, '${esc(x.nama)}')">Hapus</button>
-          </div>
-        </td>
-      </tr>
-    `;
-  });
-
-  $('tableArea').innerHTML = html + '</tbody></table>';
+th {
+  background: rgba(3, 17, 32, 0.55);
+  color: #bae6fd;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
+tr:hover td { background: rgba(56, 189, 248, 0.05); }
+.pill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.pill.kids { background: rgba(0, 229, 255, 0.15); color: var(--cyan-bright); border: 1px solid rgba(0, 229, 255, 0.35); }
+.pill.senior { background: rgba(251, 191, 36, 0.16); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35); }
+.pill.lunas { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+.pill.verif { background: rgba(251, 191, 36, 0.18); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.45); }
+.pill.belum { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
 
-// 7. Hapus Data Pendaftar
-window.deleteRow = async function(id, nama) {
-  if (!confirm(`Hapus data pendaftaran atas nama "${nama}"?`)) return;
-  const { error } = await db.from('Pendaftaran').delete().eq('id', id);
-  if (error) {
-    alert('Gagal menghapus data: ' + error.message);
-    return;
-  }
-  allData = allData.filter(item => item.id !== id);
-  updateStats();
-  renderTable();
-};
+.muted { color: var(--text-muted); font-size: 0.82rem; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.empty { text-align: center; padding: 48px 20px; color: var(--text-muted); }
 
-// 8. Export ke CSV
-$('exportBtn').addEventListener('click', () => {
-  if (!allData.length) {
-    alert('Belum ada data untuk diunduh.');
-    return;
-  }
-  const cols = ['created_at', 'nama', 'usia', 'kategori', 'paket', 'kontak', 'pengalaman', 'catatan'];
-  const csv = [
-    cols.join(','),
-    ...allData.map(r => cols.map(k => '"' + String(r[k] ?? '').replace(/"/g, '""') + '"').join(','))
-  ].join('\n');
+@media (max-width: 860px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px) {
+  .stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
 
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = `data-pendaftar-3swim-${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-});
+<!-- HALAMAN LOGIN OWNER -->
+<div class="login-wrap" id="loginPanel">
+  <form class="login-card glass" id="loginForm">
+    <div class="brand-badge">🏊 3SWIM OWNER PORTAL</div>
+    <h1>Masuk Dashboard</h1>
+    <p>Login menggunakan akun admin 3SWIM untuk melihat dan mengelola data pendaftar.</p>
+    <div class="error-msg" id="loginError"></div>
+    <div class="field">
+      <label for="email">Email Admin</label>
+      <input id="email" type="email" required placeholder="admin@3swim.com">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" required placeholder="••••••••">
+    </div>
+    <button class="btn" type="submit" id="loginBtn" style="width:100%; margin-top:6px;">Masuk Dashboard</button>
+    <p style="text-align:center; margin:18px 0 0; font-size:0.84rem;">
+      <a href="index.html" style="color:var(--cyan);">← Kembali ke Halaman Utama</a>
+    </p>
+  </form>
+</div>
 
-$('refreshBtn').addEventListener('click', loadRegistrations);
-$('searchInput').addEventListener('input', renderTable);
-$('filterKategori').addEventListener('change', renderTable);
+<!-- HALAMAN DASHBOARD DATA -->
+<div class="dash-wrap hidden" id="dashboard">
+  <div class="topbar">
+    <div>
+      <h1>Owner Dashboard — 3SWIM</h1>
+      <small id="adminEmailLabel">Memuat sesi admin...</small>
+    </div>
+    <div class="top-actions">
+      <a class="btn secondary" href="index.html">Lihat Website</a>
+      <button class="btn secondary" id="refreshBtn">↻ Refresh</button>
+      <button class="btn" id="exportBtn">⬇ Export CSV</button>
+      <button class="btn danger" id="logoutBtn">Keluar</button>
+    </div>
+  </div>
 
-checkSession(); 
+  <div class="stats">
+    <div class="stat-card glass">
+      <span>Total Pendaftar</span>
+      <strong id="totalCount">0</strong>
+    </div>
+    <div class="stat-card glass">
+      <span>Kids Swimming</span>
+      <strong id="kidsCount">0</strong>
+    </div>
+    <div class="stat-card glass gold">
+      <span>Senior Swimming</span>
+      <strong id="seniorCount">0</strong>
+    </div>
+    <div class="stat-card glass green">
+      <span>Pembayaran Lunas</span>
+      <strong id="lunasCount">0</strong>
+    </div>
+  </div>
+
+  <div class="toolbar glass">
+    <div class="filters">
+      <input id="searchInput" type="search" placeholder="Cari nama, nomor WA, atau paket...">
+      <select id="filterKategori">
+        <option value="ALL">Semua Kategori</option>
+        <option value="Kids Swimming">Kids Swimming</option>
+        <option value="Senior Swimming">Senior Swimming</option>
+      </select>
+      <select id="filterBayar">
+        <option value="ALL">Semua Status Bayar</option>
+        <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+        <option value="Lunas">Lunas</option>
+        <option value="Belum Bayar">Belum Bayar</option>
+      </select>
+    </div>
+    <span class="muted" id="showingCount">Menampilkan 0 data</span>
+  </div>
+
+  <div class="table-card glass">
+    <div class="table-scroll" id="tableArea">
+      <div class="empty">Memuat data pendaftar...</div>
+    </div>
+  </div>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>
