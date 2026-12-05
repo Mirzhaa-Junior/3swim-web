@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="3SWIM Swimming Club — belajar berenang dengan nyaman, percaya diri, dan menyenangkan untuk anak-anak dan lansia.">
+<title>3SWIM Swimming Club | Swim Strong, Swim Beyond</title>
+<script src="https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #031120;
+  --bg-surface: #061c33;
+  --glass-bg: rgba(12, 39, 68, 0.45);
+  --glass-bg-hover: rgba(18, 55, 94, 0.6);
+  --glass-border: rgba(125, 211, 252, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+  --cyan: #38bdf8;
+  --cyan-bright: #00e5ff;
+  --blue: #0284c7;
+  --gold: #fbbf24;
+  --gold-glow: rgba(251, 191, 36, 0.35);
+  --text-main: #f0f9ff;
+  --text-muted: #94b8d3;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-deep);
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 85% 35%, rgba(2, 132, 199, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(251, 191, 36, 0.08) 0%, transparent 45%);
+  background-attachment: fixed;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+.container { width: min(1140px, 90%); margin: auto; }
+
+/* Glassmorphism Utility */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 50px rgba(0, 8, 20, 0.45), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* Header & Navigation */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(3, 17, 32, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: background 0.3s ease;
+}
+.nav {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cyan-bright), var(--blue));
+  display: grid;
+  place-items: center;
+  color: #031120;
+  font-weight: 900;
+  font-size: 1.1rem;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+}
+.brand span { font-size: 1.15rem; color: #fff; }
+.brand small {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+nav {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+nav a {
+  position: relative;
+  padding: 6px 0;
+  transition: color 0.25s;
+}
+nav a:hover, nav a.active { color: #fff; }
+nav a::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan-bright), var(--gold));
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+nav a:hover::after, nav a.active::after { width: 100%; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fcd34d, #f59e0b);
+  color: #07192c;
+  font-weight: 800;
+  font-size: 0.94rem;
+  box-shadow: 0 8px 25px var(--gold-glow);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+  border: 0;
+  cursor: pointer;
+}
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(251, 191, 36, 0.5);
+}
+.btn.glass-btn {
+  background: rgba(56, 189, 248, 0.14);
+  color: #fff;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 8px 25px rgba(2, 132, 199, 0.2);
+}
+.btn.glass-btn:hover {
+  background: rgba(56, 189, 248, 0.25);
+  box-shadow: 0 12px 30px rgba(0, 229, 255, 0.3);
+}
+
+.menu-btn {
+  display: none;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Hero Section */
+.hero {
+  position: relative;
+  padding: 90px 0 100px;
+  overflow: hidden;
+}
+.hero-glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.22), transparent 70%);
+  top: -120px;
+  right: -80px;
+  filter: blur(40px);
+  pointer-events: none;
+  animation: pulseGlow 7s infinite alternate ease-in-out;
+}
+@keyframes pulseGlow {
+  0% { transform: scale(0.95); opacity: 0.7; }
+  100% { transform: scale(1.1); opacity: 1; }
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 50px;
+}
+.eyebrow {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--cyan-bright);
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 20px 0;
+  color: #fff;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(120deg, var(--cyan-bright), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero p {
+  max-width: 570px;
+  color: var(--text-muted);
+  font-size: 1.08rem;
+}
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+.hero-note {
+  font-size: 0.85rem !important;
+  color: #7dd3fc !important;
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-note::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+/* Interactive Glass Pool Card */
+.hero-card {
+  padding: 16px;
+  border-radius: 30px;
+  transform: rotate(1.5deg);
+  transition: transform 0.4s ease;
+}
+.hero-card:hover { transform: rotate(0deg) translateY(-6px); }
+.pool-art {
+  min-height: 360px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 65% 30%, #38bdf8 0%, #0284c7 42%, #07335e 85%, #041d38 100%);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.wave {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: 55%;
+  left: -50%;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 43%;
+  animation: waveSpin 12s infinite linear;
+}
+.wave.w2 {
+  top: 62%;
+  background: rgba(0, 229, 255, 0.16);
+  border-radius: 40%;
+  animation: waveSpin 16s infinite linear reverse;
+}
+@keyframes waveSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.pool-label {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 24px;
+}
+.pool-label strong {
+  font-size: 2.5rem;
+  display: block;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 24px rgba(0, 15, 35, 0.45);
+}
+.pool-label span {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(3, 17, 32, 0.4);
+  backdrop-filter: blur(8px);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e0f2fe;
+}
+.bubble {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.6), transparent);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  left: 16%;
+  bottom: 15%;
+  animation: floatUp 6s infinite ease-in-out;
+}
+.bubble.b2 { left: 78%; bottom: 20%; width: 34px; height: 34px; animation-duration: 8s; animation-delay: 1s; }
+.bubble.b3 { left: 65%; bottom: 60%; width: 14px; height: 14px; animation-duration: 5s; animation-delay: 2s; }
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-28px) scale(1.08); }
+}
+
+/* Sections General */
+section { padding: 88px 0; position: relative; }
+.section-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 48px;
+}
+.kicker {
+  color: var(--cyan-bright);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.section-head h2 {
+  font-size: clamp(1.95rem, 3.8vw, 2.85rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 10px 0 12px;
+  color: #fff;
+}
+.section-head p { color: var(--text-muted); margin: 0; }
+
+/* Cards & Grid */
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.card {
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-6px);
+  background: var(--glass-bg-hover);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.card-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+}
+.card h3 { font-size: 1.4rem; color: #fff; margin: 20px 0 10px; }
+.card p { color: var(--text-muted); margin: 0; }
+.tag {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  color: var(--cyan-bright);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Benefits */
+.benefit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.benefit {
+  padding: 24px;
+  border-radius: 22px;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.benefit:hover {
+  transform: translateY(-5px);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+.benefit .emoji {
+  font-size: 1.9rem;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+}
+.benefit b { display: block; color: #fff; margin: 14px 0 6px; font-size: 1.05rem; }
+.benefit p { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
+
+/* Pricing */
+.pricing { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 880px; margin: auto; }
+.price-card {
+  border-radius: 28px;
+  padding: 34px;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+.price-card:hover { transform: translateY(-6px); }
+.price-card.featured {
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  background: linear-gradient(160deg, rgba(16, 52, 89, 0.65), rgba(8, 28, 52, 0.75));
+}
+.badge-pop {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 99px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.price-card h3 { margin: 0; color: #fff; font-size: 1.35rem; }
+.price {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--cyan-bright);
+  margin: 14px 0 4px;
+}
+.price-card.featured .price { color: var(--gold); }
+.price small { font-size: 0.9rem; letter-spacing: 0; color: var(--text-muted); font-weight: 600; }
+.price-card ul { list-style: none; padding: 0; color: var(--text-muted); margin: 22px 0 28px; }
+.price-card li { padding: 6px 0; display: flex; align-items: center; gap: 10px; }
+.price-card li::before { content: "✓"; color: var(--cyan-bright); font-weight: 800; }
+.price-card.featured li::before { color: var(--gold); }
+.note { text-align: center; color: var(--text-muted); font-size: 0.88rem; margin: 26px auto 0; max-width: 700px; }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+.step {
+  border-radius: 22px;
+  padding: 28px;
+  transition: transform 0.3s ease;
+}
+.step:hover { transform: translateY(-5px); }
+.step::before {
+  counter-increment: step;
+  content: "0" counter(step);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--cyan-bright), var(--blue));
+  color: #031120;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.step h3 { color: #fff; margin: 16px 0 8px; }
+.step p { color: var(--text-muted); margin: 0; font-size: 0.94rem; }
+
+/* Registration Form */
+.form-wrap {
+  max-width: 780px;
+  margin: auto;
+  padding: 36px;
+  border-radius: 28px;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field.full { grid-column: 1 / -1; }
+label { font-size: 0.85rem; font-weight: 700; color: #bae6fd; }
+input, select, textarea {
+  font: inherit;
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  border-radius: 14px;
+  padding: 13px 15px;
+  outline: none;
+  background: rgba(3, 17, 32, 0.65);
+  color: #fff;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+input::placeholder, textarea::placeholder { color: #6488a6; }
+select option { background: #061c33; color: #fff; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--cyan-bright);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18);
+}
+.form-foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px; }
+.form-foot small { color: var(--text-muted); }
+#formMessage {
+  margin-top: 18px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #e0f2fe;
+  display: none;
+  animation: fadeIn 0.35s ease;
+}
+#formMessage.error {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fecdd3;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* FAQ Accordion */
+.faq { max-width: 820px; margin: auto; }
+.faq details {
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin: 12px 0;
+  transition: background 0.3s;
+}
+.faq details[open] { background: rgba(18, 55, 94, 0.55); }
+.faq summary {
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+";
+  font-size: 1.35rem;
+  color: var(--cyan-bright);
+  transition: transform 0.25s;
+}
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { color: var(--text-muted); margin: 12px 0 0; font-size: 0.95rem; }
+
+/* Footer */
+footer {
+  background: rgba(2, 11, 22, 0.9);
+  border-top: 1px solid var(--glass-border);
+  padding: 48px 0 28px;
+}
+.footer-grid { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; align-items: center; }
+.footer-brand { font-size: 1.2rem; font-weight: 800; color: #fff; }
+.footer-brand small { display: block; font-size: 0.72rem; letter-spacing: 0.18em; color: var(--cyan); margin-top: 2px; }
+.footer-grid p { color: var(--text-muted); font-size: 0.92rem; margin: 8px 0 0; }
+.footer-links { display: flex; gap: 22px; flex-wrap: wrap; font-size: 0.92rem; color: var(--text-muted); }
+.footer-links a:hover { color: var(--cyan-bright); }
+.copyright {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 30px;
+  padding-top: 20px;
+  color: #6488a6;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* Scroll Reveal Animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s ease-out, transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 860px) {
+  nav {
+    display: none;
+    position: absolute;
+    top: 78px;
+    left: 4%;
+    right: 4%;
+    background: rgba(6, 28, 51, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 20px 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+  }
+  .nav.open nav { display: flex; animation: fadeIn 0.25s ease; }
+  .menu-btn { display: grid; place-items: center; }
+  .nav > .btn { display: none; }
+  .hero { padding: 64px 0 76px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+  .hero-card { max-width: 500px; width: 100%; margin: auto; transform: none; }
+  .pool-art { min-height: 270px; }
+  .benefit-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  section { padding: 64px 0; }
+  .cards, .pricing, .steps { grid-template-columns: 1fr; }
+  .benefit-grid { grid-template-columns: 1fr; }
+  .card, .price-card, .form-wrap { padding: 24px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+  .hero h1 { font-size: 2.35rem; }
+  .hero-actions .btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav" id="nav">
+    <a href="#home" class="brand">
+      <!-- Ganti div .brand-logo di bawah ini dengan <img src="BASE64_ATAU_URL_LOGO" alt="3SWIM"> jika ingin pakai gambar -->
+      <div class="brand-logo">3S</div>
+      <div>
+        <span>3SWIM</span>
+        <small>SWIMMING CLUB</small>
+      </div>
+    </a>
+    <nav id="navMenu">
+      <a href="#program">Kategori</a>
+      <a href="#manfaat">Manfaat</a>
+      <a href="#harga">Price List</a>
+      <a href="#daftar">Pendaftaran</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn" href="#daftar">Daftar Sekarang</a>
+    <button class="menu-btn" id="menuToggle" aria-label="Buka menu">☰</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-glow"></div>
+    <div class="container hero-grid">
+      <div class="reveal">
+        <span class="eyebrow">🏊 Swimming for every generation</span>
+        <h1>Temukan Serunya <em>Berenang</em> Bersama 3SWIM.</h1>
+        <p>Tempat belajar berenang dengan suasana menyenangkan, pendampingan pelatih berpengalaman, dan program yang disesuaikan untuk anak-anak maupun lansia.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#daftar">Mulai Pendaftaran</a>
+          <a class="btn glass-btn" href="#program">Lihat Program</a>
+        </div>
+        <p class="hero-note">Swim Strong, Swim Beyond — tumbuh lebih sehat, aktif, dan percaya diri.</p>
+      </div>
+
+      <div class="hero-card glass reveal">
+        <div class="pool-art">
+          <div class="wave"></div>
+          <div class="wave w2"></div>
+          <i class="bubble"></i>
+          <i class="bubble b2"></i>
+          <i class="bubble b3"></i>
+          <div class="pool-label">
+            <strong>SWIM<br>STRONG.</strong>
+            <span>Belajar • Bergerak • Bertumbuh</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="program">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Program 3SWIM</span>
+        <h2>Satu kolam, banyak cerita.</h2>
+        <p>Pilih kategori program yang sesuai dengan kebutuhan dan tahap belajar peserta.</p>
+      </div>
+      <div class="cards">
+        <article class="card glass reveal">
+          <div class="card-icon">🧒</div>
+          <h3>Kids Swimming</h3>
+          <p>Program pengenalan air dan pembelajaran dasar renang untuk anak. Kegiatan dirancang agar anak belajar secara bertahap, nyaman, dan menyenangkan.</p>
+          <span class="tag">Anak-anak</span>
+        </article>
+        <article class="card glass reveal">
+          <div class="card-icon">🧓</div>
+          <h3>Senior Swimming</h3>
+          <p>Aktivitas air untuk lansia dengan pendekatan bertahap dan memperhatikan kenyamanan peserta. Program disesuaikan dengan kemampuan masing-masing.</p>
+          <span class="tag">Lansia</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="manfaat">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Kenapa berenang?</span>
+        <h2>Manfaat bergerak di air</h2>
+        <p>Renang dapat menjadi aktivitas fisik yang menyenangkan untuk berbagai kelompok usia.</p>
+      </div>
+      <div class="benefit-grid">
+        <div class="benefit glass reveal">
+          <div class="emoji">💪</div>
+          <b>Mendukung kebugaran</b>
+          <p>Menggerakkan berbagai kelompok otot dan melatih daya tahan tubuh secara menyeluruh.</p>
+        </div>
+        <div class="benefit glass reveal">
+          <div class="emoji">🧠</div>
+          <b>Melatih fokus</b>
+          <p>Anak belajar mengikuti instruksi, koordinasi gerak, dan keterampilan baru.</p>
+        </div>
+        <div class="benefit glass reveal">
+          <div class="emoji">💙</div>
+          <b>Berdampak positif</b>
+          <p>Aktivitas fisik teratur mendukung kesehatan jantung dan kebugaran harian.</p>
+        </div>
+        <div class="benefit glass reveal">
+          <div class="emoji">😊</div>
+          <b>Membangun percaya diri</b>
+          <p>Menguasai keterampilan baru di air menumbuhkan rasa berani dan percaya diri.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="harga">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Investasi belajar</span>
+        <h2>Price List 3SWIM</h2>
+        <p>Pilihan paket latihan yang tersedia saat ini.</p>
+      </div>
+      <div class="pricing">
+        <article class="price-card glass reveal">
+          <h3>Private Class</h3>
+          <div class="price">Rp600.000 <small>/ 4 sesi</small></div>
+          <ul>
+            <li>1 peserta</li>
+            <li>1 pelatih khusus</li>
+            <li>4 kali pertemuan</li>
+            <li>Pendampingan lebih personal & fokus</li>
+          </ul>
+          <a class="btn glass-btn select-pkg" href="#daftar" data-pkg="Private Class — Rp600.000 / 4 sesi">Pilih Private</a>
+        </article>
+
+        <article class="price-card glass featured reveal">
+          <span class="badge-pop">Favorit</span>
+          <h3>Semi-Private Class</h3>
+          <div class="price">Rp400.000 <small>/ 4 sesi</small></div>
+          <ul>
+            <li>Maksimal 4 peserta</li>
+            <li>1 pelatih pendamping</li>
+            <li>4 kali pertemuan</li>
+            <li>Belajar seru bersama kelompok kecil</li>
+          </ul>
+          <a class="btn select-pkg" href="#daftar" data-pkg="Semi-Private Class — Rp400.000 / 4 sesi">Pilih Semi-Private</a>
+        </article>
+      </div>
+      <p class="note reveal">Informasi jadwal, lokasi latihan, durasi setiap sesi, dan ketersediaan kelas dapat dikonfirmasi langsung kepada admin 3SWIM.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Cara bergabung</span>
+        <h2>Pendaftaran mudah dalam 3 langkah</h2>
+        <p>Isi formulir minat pendaftaran di bawah ini. Admin 3SWIM akan menghubungi calon peserta untuk konfirmasi.</p>
+      </div>
+      <div class="steps">
+        <div class="step glass reveal">
+          <h3>Pilih kategori</h3>
+          <p>Tentukan program Kids Swimming atau Senior Swimming sesuai usia peserta.</p>
+        </div>
+        <div class="step glass reveal">
+          <h3>Pilih paket</h3>
+          <p>Pilih kelas Private atau Semi-Private sesuai kebutuhan belajar.</p>
+        </div>
+        <div class="step glass reveal">
+          <h3>Konfirmasi admin</h3>
+          <p>Lengkapi data dan tunggu konfirmasi jadwal serta informasi lokasi latihan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="daftar">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Join 3SWIM</span>
+        <h2>Mulai perjalanan berenangmu.</h2>
+        <p>Isi data berikut sebagai formulir minat pendaftaran.</p>
+      </div>
+      <form class="form-wrap glass reveal" id="registrationForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="nama">Nama calon peserta *</label>
+            <input id="nama" name="nama" required placeholder="Nama lengkap">
+          </div>
+          <div class="field">
+            <label for="usia">Usia *</label>
+            <input id="usia" name="usia" type="number" min="1" max="120" required placeholder="Contoh: 8">
+          </div>
+          <div class="field">
+            <label for="kategori">Kategori program *</label>
+            <select id="kategori" name="kategori" required>
+              <option value="">Pilih kategori</option>
+              <option value="Kids Swimming">Kids Swimming</option>
+              <option value="Senior Swimming">Senior Swimming</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="paket">Pilihan paket *</label>
+            <select id="paket" name="paket" required>
+              <option value="">Pilih paket</option>
+              <option value="Private Class — Rp600.000 / 4 sesi">Private Class — Rp600.000 / 4 sesi</option>
+              <option value="Semi-Private Class — Rp400.000 / 4 sesi">Semi-Private Class — Rp400.000 / 4 sesi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kontak">Nomor WhatsApp *</label>
+            <input id="kontak" name="kontak" type="tel" required placeholder="08xxxxxxxxxx">
+          </div>
+          <div class="field">
+            <label for="pengalaman">Pengalaman berenang</label>
+            <select id="pengalaman" name="pengalaman">
+              <option>Belum pernah belajar</option>
+              <option>Pemula</option>
+              <option>Sudah bisa berenang</option>
+              <option>Ingin meningkatkan teknik</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="catatan">Catatan tambahan (opsional)</label>
+            <textarea id="catatan" name="catatan" rows="3" placeholder="Contoh: preferensi hari/jam latihan atau kebutuhan khusus"></textarea>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn" type="submit">Kirim Minat Pendaftaran</button>
+          <small>Formulir demo ini memvalidasi data secara lokal sebelum terhubung ke admin.</small>
+        </div>
+        <div id="formMessage" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Informasi</span>
+        <h2>Pertanyaan yang sering diajukan</h2>
+      </div>
+      <div class="faq">
+        <details class="glass reveal">
+          <summary>Apakah harus sudah bisa berenang?</summary>
+          <p>Tidak. Calon peserta pemula dapat memilih program sesuai kategori dan menyampaikan pengalaman berenang pada formulir.</p>
+        </details>
+        <details class="glass reveal">
+          <summary>Berapa kali pertemuan dalam satu paket?</summary>
+          <p>Setiap paket yang tercantum saat ini terdiri dari 4 sesi latihan.</p>
+        </details>
+        <details class="glass reveal">
+          <summary>Bagaimana mengetahui jadwal dan lokasi latihan?</summary>
+          <p>Jadwal dan lokasi dapat dikonfirmasi langsung kepada admin 3SWIM sebelum pendaftaran diselesaikan.</p>
+        </details>
+        <details class="glass reveal">
+          <summary>Apakah program lansia bisa disesuaikan?</summary>
+          <p>Kebutuhan dan kemampuan peserta perlu dibicarakan terlebih dahulu dengan admin dan pelatih. Peserta lansia sebaiknya berkonsultasi dengan tenaga kesehatan bila memiliki kondisi kesehatan atau keterbatasan tertentu.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">3SWIM SWIMMING CLUB<small>SWIM STRONG, SWIM BEYOND</small></div>
+        <p>Belajar berenang, bergerak lebih sehat, dan tumbuh percaya diri.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#program">Kategori</a>
+        <a href="#harga">Price List</a>
+        <a href="#daftar">Pendaftaran</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+    <div class="copyright">© 2026 3SWIM Swimming Club. Semua hak dilindungi.</div>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

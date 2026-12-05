@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Dashboard | 3SWIM Swimming Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<style>
+:root {
+  --bg-deep: #031120;
+  --glass-bg: rgba(12, 39, 68, 0.48);
+  --glass-bg-hover: rgba(18, 55, 94, 0.65);
+  --glass-border: rgba(125, 211, 252, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
+  --cyan: #38bdf8;
+  --cyan-bright: #00e5ff;
+  --blue: #0284c7;
+  --gold: #fbbf24;
+  --green: #10b981;
+  --danger: #f43f5e;
+  --text-main: #f0f9ff;
+  --text-muted: #94b8d3;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 12% 15%, rgba(0, 229, 255, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 80%, rgba(2, 132, 199, 0.18) 0%, transparent 45%);
+  background-attachment: fixed;
+  color: var(--text-main);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 50px rgba(0, 8, 20, 0.45), inset 0 1px 0 var(--glass-highlight);
+}
+
+header {
+  background: rgba(3, 17, 32, 0.78);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 18px 0;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.header-inner {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.brand-wrap { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--cyan-bright), var(--blue));
+  color: #031120;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+}
+.brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.04em; color: #fff; }
+.brand span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: var(--gold);
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.sub { font-size: 0.65rem; letter-spacing: 0.22em; color: var(--cyan); font-weight: 700; }
+
+.wrap { max-width: 1180px; margin: 32px auto; padding: 0 20px; }
+.panel { border-radius: 24px; padding: 28px; margin-bottom: 24px; }
+.hidden { display: none !important; }
+.muted { color: var(--text-muted); font-size: 0.88rem; }
+
+/* Login Box */
+.login {
+  max-width: 430px;
+  margin: 60px auto;
+  animation: fadeUp 0.45s ease;
+}
+.login h2 { margin: 0 0 6px; font-size: 1.65rem; color: #fff; }
+.field { display: grid; gap: 8px; margin: 16px 0; }
+label { font-size: 0.84rem; font-weight: 700; color: #bae6fd; }
+input, select {
+  padding: 13px 15px;
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  border-radius: 14px;
+  font: inherit;
+  width: 100%;
+  background: rgba(3, 17, 32, 0.68);
+  color: #fff;
+  outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+input:focus, select:focus {
+  border-color: var(--cyan-bright);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.16);
+}
+select option { background: #061c33; color: #fff; }
+
+/* Buttons */
+button, .btn {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fcd34d, #f59e0b);
+  color: #07192c;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.86rem;
+  padding: 11px 20px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(251, 191, 36, 0.35); }
+button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+button.secondary, .btn.secondary {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #fff;
+  box-shadow: none;
+}
+button.secondary:hover { background: rgba(56, 189, 248, 0.24); }
+button.danger {
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+  box-shadow: none;
+}
+button.danger:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
+.btn-wa {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+  padding: 7px 13px;
+  font-size: 0.78rem;
+  box-shadow: none;
+}
+.btn-wa:hover { background: rgba(16, 185, 129, 0.32); color: #fff; }
+.btn-del {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  padding: 7px 11px;
+  font-size: 0.78rem;
+  box-shadow: none;
+}
+.btn-del:hover { background: rgba(244, 63, 94, 0.3); color: #fff; }
+
+.error-msg {
+  color: #fecdd3;
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  margin-top: 14px;
+  display: none;
+}
+
+/* Dashboard Layout */
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.topline h1, .topline h2 { margin: 0; color: #fff; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Stat Cards */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 24px 0;
+}
+.stat {
+  padding: 22px 24px;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+}
+.stat span { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+.stat b {
+  font-size: 2.3rem;
+  display: block;
+  color: var(--cyan-bright);
+  margin-top: 6px;
+  line-height: 1.1;
+}
+.stat.kids b { color: #38bdf8; }
+.stat.senior b { color: var(--gold); }
+
+/* Filter Bar */
+.filters {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 12px;
+  margin: 18px 0 20px;
+}
+
+/* Table */
+.tablewrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+th, td {
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+  font-size: 0.86rem;
+  vertical-align: middle;
+}
+th {
+  color: #bae6fd;
+  background: rgba(6, 28, 51, 0.75);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+tbody tr { transition: background 0.2s; }
+tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+tbody tr:last-child td { border-bottom: 0; }
+
+.pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.pill.kids { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+.pill.senior { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+
+.empty {
+  text-align: center;
+  padding: 46px 20px;
+  color: var(--text-muted);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 720px) {
+  .stats { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: 1fr; }
+  .panel { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-wrap">
+      <div class="brand-badge">3S</div>
+      <div>
+        <div class="brand">3SWIM <span>OWNER DASHBOARD</span></div>
+        <div class="sub">SWIM STRONG, SWIM BEYOND</div>
+      </div>
+    </div>
+    <div class="actions" id="headerActions">
+      <a class="btn secondary" href="3swim_website.html">Lihat Website</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Panel Login -->
+  <section class="panel glass login" id="loginPanel">
+    <h2>Owner Login</h2>
+    <p class="muted">Masuk menggunakan akun admin Supabase untuk mengelola data pendaftaran 3SWIM.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Email Owner</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="admin@3swim.com">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" id="loginBtn" style="width:100%; margin-top:8px;">Masuk Dashboard</button>
+      <div id="loginError" class="error-msg"></div>
+    </form>
+  </section>
+
+  <!-- Panel Dashboard Utama -->
+  <section id="dashboard" class="hidden">
+    <div class="topline">
+      <div>
+        <h1>Data Pendaftaran Masuk</h1>
+        <p class="muted" id="adminEmailLabel">Terhubung secara real-time dengan database Supabase.</p>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="refreshBtn">↻ Muat Ulang</button>
+        <button class="secondary" id="exportBtn">⬇ Unduh CSV</button>
+        <button class="danger" id="logoutBtn">Keluar</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat glass">
+        <span>Total Pendaftar</span>
+        <b id="totalCount">0</b>
+      </div>
+      <div class="stat glass kids">
+        <span>Kids Swimming</span>
+        <b id="kidsCount">0</b>
+      </div>
+      <div class="stat glass senior">
+        <span>Senior Swimming</span>
+        <b id="seniorCount">0</b>
+      </div>
+    </div>
+
+    <section class="panel glass">
+      <div class="topline">
+        <h2>Daftar Calon Peserta</h2>
+        <span class="muted" id="showingCount">Menampilkan 0 data</span>
+      </div>
+
+      <div class="filters">
+        <input type="search" id="searchInput" placeholder="Cari nama peserta, nomor WA, atau paket...">
+        <select id="filterKategori">
+          <option value="ALL">Semua Kategori Program</option>
+          <option value="Kids Swimming">Kids Swimming</option>
+          <option value="Senior Swimming">Senior Swimming</option>
+        </select>
+      </div>
+
+      <div id="tableArea" class="tablewrap">
+        <div class="empty">Memuat data dari database...</div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>
